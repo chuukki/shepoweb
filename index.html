@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gallery</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --pink: #f6c8d6;
+      --green: #bfe5c8;
+      --text: #111111;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .logo {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      z-index: 20;
+      display: block;
+    }
+
+    .logo img {
+      display: block;
+      max-height: 48px;
+      width: auto;
+    }
+
+    .viewer {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 84px 76px 40px;
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 100%;
+    }
+
+    .stage img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      background: var(--bg);
+    }
+
+    .caption {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: center;
+      max-width: 72ch;
+    }
+
+    .arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 15;
+      width: 48px;
+      height: 48px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 32px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .arrow.prev { left: 12px; }
+    .arrow.next { right: 12px; }
+
+    .bottom-bars {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .bar-pink {
+      height: 3px;
+      background: var(--pink);
+    }
+
+    .bar-green {
+      height: 3px;
+      background: var(--green);
+    }
+  </style>
+</head>
+<body>
+  <a class="logo" href="#top" aria-label="Home">
+    <img src="images/logo.png" alt="Logo" />
+  </a>
+
+  <main class="viewer" id="top">
+    <button class="arrow prev" type="button" aria-label="Previous image">&#8249;</button>
+
+    <figure class="stage">
+      <img id="gallery-img" src="" alt="" />
+      <figcaption class="caption" id="gallery-caption"></figcaption>
+    </figure>
+
+    <button class="arrow next" type="button" aria-label="Next image">&#8250;</button>
+  </main>
+
+  <div class="bottom-bars" aria-hidden="true">
+    <div class="bar-pink"></div>
+    <div class="bar-green"></div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      { src: "images/photo-1.jpg", caption: "Description for image 1" },
+      { src: "images/photo-2.jpg", caption: "Description for image 2" },
+      { src: "images/photo-3.jpg", caption: "Description for image 3" }
+    ];
+
+    let index = 0;
+    const imgEl = document.getElementById("gallery-img");
+    const captionEl = document.getElementById("gallery-caption");
+    const prevBtn = document.querySelector(".arrow.prev");
+    const nextBtn = document.querySelector(".arrow.next");
+
+    function render() {
+      const item = ITEMS[index];
+      imgEl.src = item.src;
+      imgEl.alt = item.caption;
+      captionEl.textContent = item.caption;
+    }
+
+    prevBtn.addEventListener("click", () => {
+      index = (index - 1 + ITEMS.length) % ITEMS.length;
+      render();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      index = (index + 1) % ITEMS.length;
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") prevBtn.click();
+      if (e.key === "ArrowRight") nextBtn.click();
+    });
+
+    render();
+  </script>
+</body>
+</html>
