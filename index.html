@@ -8,9 +8,7 @@
     :root {
       --bg: #ffffff;
       --pink: #f6c8d6;
-      --pink-text: #b85d7a;
       --green: #bfe5c8;
-      --green-text: #3f7d52;
       --text: #111111;
       --border: #111111;
     }
@@ -61,17 +59,18 @@
       font-weight: 400;
       line-height: 1.2;
       cursor: pointer;
+      white-space: nowrap;
       text-decoration: none;
       text-underline-offset: 5px;
       text-decoration-thickness: 2px;
     }
 
     .ribbon button[data-tab="about"] {
-      color: var(--pink-text);
+      color: var(--pink);
     }
 
     .ribbon button[data-tab="travels"] {
-      color: var(--green-text);
+      color: var(--green);
     }
 
     .ribbon button[aria-selected="true"] {
@@ -117,7 +116,7 @@
       max-width: 100%;
     }
 
-    .photo-frame img {
+    .photo-frame > img {
       display: block;
       max-width: 100%;
       max-height: calc(100vh - 180px);
@@ -135,6 +134,8 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      width: max-content;
+      white-space: nowrap;
       padding: 6px 14px 6px 6px;
       border-radius: 4px;
       background: rgba(0, 0, 0, 0.58);
@@ -143,10 +144,10 @@
       font-size: 21px;
       line-height: 1.15;
       font-weight: 400;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
     }
 
     .location-badge img {
+      display: block;
       width: 48px;
       height: 48px;
       object-fit: contain;
@@ -302,38 +303,38 @@
       <div class="about-sheet">
         <div class="about-header">
           <h1>All About Me</h1>
-          <span>Fill in your details in index.html</span>
+          <span>shepo</span>
         </div>
 
         <article class="about-card">
           <h2>This is me</h2>
           <div class="about-photo-box">
-            <img src="images/me.jpg" alt="Portrait of me" onerror="this.replaceWith(Object.assign(document.createElement('span'), { textContent: 'N/A' }));" />
+            <img src="images/me.jpg" alt="Portrait of shepo" onerror="this.replaceWith(Object.assign(document.createElement('span'), { textContent: 'N/A' }));" />
           </div>
         </article>
 
         <article class="about-card">
           <h2>Basics</h2>
-          <div class="field-row"><span class="field-label">Hello! My name is</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">Age</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">I live in</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">Hello! My name is</span><span class="field-value">shepo</span></div>
+          <div class="field-row"><span class="field-label">Age</span><span class="field-value" id="shepo-age">7 days old</span></div>
+          <div class="field-row"><span class="field-label">I live in</span><span class="field-value">a box</span></div>
         </article>
 
         <article class="about-card">
           <h2>Likes &amp; Dislikes</h2>
-          <div class="field-row"><span class="field-label">I like</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">I don't like</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">I have</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">I am good at</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">I like</span><span class="field-value">mom</span></div>
+          <div class="field-row"><span class="field-label">I don't like</span><span class="field-value">rain</span></div>
+          <div class="field-row"><span class="field-label">I have</span><span class="field-value">3 flowers</span></div>
+          <div class="field-row"><span class="field-label">I am good at</span><span class="field-value">modelling</span></div>
         </article>
 
         <article class="about-card">
           <h2>Favorites</h2>
-          <div class="field-row"><span class="field-label">Color</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">Food</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">Animal</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">Place</span><span class="field-value">N/A</span></div>
-          <div class="field-row"><span class="field-label">Movie</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">Color</span><span class="field-value">coral</span></div>
+          <div class="field-row"><span class="field-label">Food</span><span class="field-value">dandelion</span></div>
+          <div class="field-row"><span class="field-label">Animal</span><span class="field-value">other sheep</span></div>
+          <div class="field-row"><span class="field-label">Place</span><span class="field-value">germany</span></div>
+          <div class="field-row"><span class="field-label">Movie</span><span class="field-value">how to train your dragon 2</span></div>
         </article>
 
         <article class="about-card about-fun-fact">
@@ -361,6 +362,29 @@
       travels: document.getElementById("tab-travels")
     };
 
+    function updateShepoAge() {
+      const ageEl = document.getElementById("shepo-age");
+      if (!ageEl) return;
+
+      const birth = new Date(2026, 11, 15); // December 15, 2026
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const msPerDay = 24 * 60 * 60 * 1000;
+      const days = Math.max(0, Math.floor((today - birth) / msPerDay));
+
+      let years = now.getFullYear() - birth.getFullYear();
+      const beforeBirthday =
+        now.getMonth() < birth.getMonth() ||
+        (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate());
+      if (beforeBirthday) years -= 1;
+
+      if (years >= 1) {
+        ageEl.textContent = `${years} ${years === 1 ? "year" : "years"} old`;
+      } else {
+        ageEl.textContent = `${days} ${days === 1 ? "day" : "days"} old`;
+      }
+    }
+
     function formatLocation(rawLocation) {
       const loc = (rawLocation || "").trim();
       if (!loc) return "";
@@ -385,6 +409,7 @@
         badgeEl.hidden = false;
         locationEl.textContent = formattedLocation;
         if (item.coatOfArms) {
+          coatEl.onerror = () => { coatEl.hidden = true; };
           coatEl.src = item.coatOfArms;
           coatEl.alt = formattedLocation ? `${formattedLocation} coat of arms` : "Coat of arms";
           coatEl.hidden = false;
@@ -429,6 +454,7 @@
     });
 
     async function init() {
+      updateShepoAge();
       try {
         const res = await fetch("images/photos.json", { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
