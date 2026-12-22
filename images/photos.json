@@ -1,1 +1,14 @@
-
+[
+  {
+    "file": "photo-1.jpg",
+    "caption": "Harbor view at dusk",
+    "location": "Bremen",
+    "coatOfArms": "images/coats/bremen.png"
+  },
+  {
+    "file": "photo-2.jpg",
+    "caption": "Old town market square",
+    "location": "Hamburg",
+    "coatOfArms": "images/coats/hamburg.png"
+  }
+]
