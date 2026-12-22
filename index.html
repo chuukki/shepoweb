@@ -8,7 +8,9 @@
     :root {
       --bg: #ffffff;
       --pink: #f6c8d6;
+      --pink-text: #b85d7a;
       --green: #bfe5c8;
+      --green-text: #3f7d52;
       --text: #111111;
       --border: #111111;
     }
@@ -22,7 +24,7 @@
       min-height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: Helvetica, Arial, sans-serif;
     }
 
     .logo {
@@ -39,50 +41,42 @@
       width: auto;
     }
 
-    /* Demure ribbon tabs */
+    /* Plain colored text tabs */
     .ribbon {
       position: fixed;
-      top: 0;
+      top: 22px;
       right: 28px;
       z-index: 25;
       display: flex;
-      align-items: flex-start;
-      gap: 6px;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.08));
+      align-items: center;
+      gap: 22px;
     }
 
     .ribbon button {
       border: 0;
-      padding: 9px 15px 14px;
-      background: color-mix(in srgb, var(--pink) 72%, #ffffff);
-      color: rgba(17, 17, 17, 0.78);
-      font-family: "Times New Roman", Times, serif;
-      font-size: 13px;
+      padding: 0;
+      background: transparent;
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 20px;
       font-weight: 400;
-      letter-spacing: 0.03em;
+      line-height: 1.2;
       cursor: pointer;
-      clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
-      transition: padding-bottom 140ms ease, color 140ms ease, background-color 140ms ease;
+      text-decoration: none;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 2px;
     }
 
-    .ribbon button:nth-child(2) {
-      background: color-mix(in srgb, var(--green) 72%, #ffffff);
+    .ribbon button[data-tab="about"] {
+      color: var(--pink-text);
     }
 
-    .ribbon button:hover {
-      color: var(--text);
-      padding-bottom: 17px;
+    .ribbon button[data-tab="travels"] {
+      color: var(--green-text);
     }
 
     .ribbon button[aria-selected="true"] {
-      background: var(--pink);
-      color: var(--text);
-      font-weight: 600;
-      padding-bottom: 20px;
-    }
-
-    .ribbon button:nth-child(2)[aria-selected="true"] {
-      background: var(--green);
+      font-weight: 700;
+      text-decoration: underline;
     }
 
     .viewer {
@@ -145,7 +139,7 @@
       border-radius: 4px;
       background: rgba(0, 0, 0, 0.58);
       color: #ffffff;
-      font-family: "Times New Roman", Times, serif;
+      font-family: Helvetica, Arial, sans-serif;
       font-size: 21px;
       line-height: 1.15;
       font-weight: 400;
@@ -177,6 +171,7 @@
       border: 0;
       background: transparent;
       color: var(--text);
+      font-family: Helvetica, Arial, sans-serif;
       font-size: 32px;
       line-height: 1;
       cursor: pointer;
@@ -268,6 +263,8 @@
 
     @media (max-width: 720px) {
       .viewer { padding: 84px 20px 48px; }
+      .ribbon { gap: 14px; right: 18px; }
+      .ribbon button { font-size: 17px; }
       .about-sheet { grid-template-columns: 1fr; }
       .arrow { top: auto; bottom: 24px; transform: none; }
     }
@@ -364,6 +361,12 @@
       travels: document.getElementById("tab-travels")
     };
 
+    function formatLocation(rawLocation) {
+      const loc = (rawLocation || "").trim();
+      if (!loc) return "";
+      return /,\s*Germany$/i.test(loc) ? loc : `${loc}, Germany`;
+    }
+
     function render() {
       if (!ITEMS.length) {
         captionEl.textContent = "No photos found in images/photos.json.";
@@ -372,16 +375,18 @@
       }
 
       const item = ITEMS[index];
+      const formattedLocation = formatLocation(item.location);
+
       imgEl.src = item.src || `images/${item.file}`;
-      imgEl.alt = item.caption || item.location || item.file;
+      imgEl.alt = item.caption || formattedLocation || item.file;
       captionEl.textContent = item.caption || "";
 
-      if (item.location || item.coatOfArms) {
+      if (formattedLocation || item.coatOfArms) {
         badgeEl.hidden = false;
-        locationEl.textContent = item.location || "";
+        locationEl.textContent = formattedLocation;
         if (item.coatOfArms) {
           coatEl.src = item.coatOfArms;
-          coatEl.alt = item.location ? `${item.location} coat of arms` : "Coat of arms";
+          coatEl.alt = formattedLocation ? `${formattedLocation} coat of arms` : "Coat of arms";
           coatEl.hidden = false;
         } else {
           coatEl.hidden = true;
