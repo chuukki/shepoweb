@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Gallery</title>
+  <title>My Travels</title>
   <style>
     :root {
       --bg: #ffffff;
       --pink: #f6c8d6;
       --green: #bfe5c8;
       --text: #111111;
+      --border: #111111;
     }
 
     * { box-sizing: border-box; }
@@ -38,6 +39,34 @@
       width: auto;
     }
 
+    .ribbon {
+      position: fixed;
+      top: 0;
+      right: 24px;
+      z-index: 25;
+      display: flex;
+      gap: 2px;
+    }
+
+    .ribbon button {
+      border: 0;
+      padding: 12px 18px 14px;
+      background: var(--pink);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+    }
+
+    .ribbon button:nth-child(2) { background: var(--green); }
+    .ribbon button[aria-selected="true"] {
+      padding-bottom: 20px;
+      outline: 2px solid var(--text);
+      outline-offset: -2px;
+    }
+
     .viewer {
       position: relative;
       min-height: 100vh;
@@ -46,21 +75,67 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 84px 76px 40px;
+      padding: 88px 76px 48px;
+    }
+
+    .panel {
+      display: none;
+      width: 100%;
+    }
+
+    .panel.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
     .stage {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       max-width: 100%;
     }
 
-    .stage img {
+    .photo-frame {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .photo-frame img {
       display: block;
       max-width: 100%;
+      max-height: calc(100vh - 180px);
+      width: auto;
       height: auto;
+      object-fit: contain;
       background: var(--bg);
+    }
+
+    .location-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    .location-badge img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
 
     .caption {
@@ -89,6 +164,87 @@
     .arrow.prev { left: 12px; }
     .arrow.next { right: 12px; }
 
+    .about-sheet {
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .about-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--pink);
+      padding-bottom: 8px;
+    }
+
+    .about-header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.01em;
+    }
+
+    .about-header span {
+      font-size: 13px;
+      color: #555555;
+    }
+
+    .about-card {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .about-card h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .about-photo-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      border: 1px dashed #888888;
+      background: #fafafa;
+      overflow: hidden;
+    }
+
+    .about-photo-box img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid #e5e5e5;
+      font-size: 14px;
+    }
+
+    .field-row:last-child { border-bottom: 0; }
+
+    .field-label { font-weight: 600; }
+    .field-value { color: #333333; text-align: right; }
+
+    .about-fun-fact {
+      grid-column: 1 / -1;
+      border-left: 6px solid var(--green);
+    }
+
     .bottom-bars {
       position: fixed;
       left: 0;
@@ -98,14 +254,13 @@
       pointer-events: none;
     }
 
-    .bar-pink {
-      height: 3px;
-      background: var(--pink);
-    }
+    .bar-pink { height: 3px; background: var(--pink); }
+    .bar-green { height: 3px; background: var(--green); }
 
-    .bar-green {
-      height: 3px;
-      background: var(--green);
+    @media (max-width: 720px) {
+      .viewer { padding: 84px 20px 48px; }
+      .about-sheet { grid-template-columns: 1fr; }
+      .arrow { top: auto; bottom: 24px; transform: none; }
     }
   </style>
 </head>
@@ -114,15 +269,73 @@
     <img src="images/logo.png" alt="Logo" />
   </a>
 
+  <nav class="ribbon" role="tablist" aria-label="Sections">
+    <button role="tab" type="button" data-tab="about" aria-selected="false">About Me</button>
+    <button role="tab" type="button" data-tab="travels" aria-selected="true">My Travels</button>
+  </nav>
+
   <main class="viewer" id="top">
-    <button class="arrow prev" type="button" aria-label="Previous image">&#8249;</button>
+    <section class="panel active" id="tab-travels" role="tabpanel">
+      <button class="arrow prev" type="button" aria-label="Previous image">&#8249;</button>
 
-    <figure class="stage">
-      <img id="gallery-img" src="" alt="" />
-      <figcaption class="caption" id="gallery-caption"></figcaption>
-    </figure>
+      <figure class="stage">
+        <div class="photo-frame">
+          <div class="location-badge" id="location-badge" hidden>
+            <img id="coat-img" src="" alt="" width="32" height="32" />
+            <span id="location-text"></span>
+          </div>
+          <img id="gallery-img" src="" alt="" />
+        </div>
+        <figcaption class="caption" id="gallery-caption"></figcaption>
+      </figure>
 
-    <button class="arrow next" type="button" aria-label="Next image">&#8250;</button>
+      <button class="arrow next" type="button" aria-label="Next image">&#8250;</button>
+    </section>
+
+    <section class="panel" id="tab-about" role="tabpanel">
+      <div class="about-sheet">
+        <div class="about-header">
+          <h1>All About Me</h1>
+          <span>Fill in your details in index.html</span>
+        </div>
+
+        <article class="about-card">
+          <h2>This is me</h2>
+          <div class="about-photo-box">
+            <img src="images/me.jpg" alt="Portrait of me" onerror="this.replaceWith(Object.assign(document.createElement('span'), { textContent: 'N/A' }));" />
+          </div>
+        </article>
+
+        <article class="about-card">
+          <h2>Basics</h2>
+          <div class="field-row"><span class="field-label">Hello! My name is</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">Age</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">I live in</span><span class="field-value">N/A</span></div>
+        </article>
+
+        <article class="about-card">
+          <h2>Likes &amp; Dislikes</h2>
+          <div class="field-row"><span class="field-label">I like</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">I don't like</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">I have</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">I am good at</span><span class="field-value">N/A</span></div>
+        </article>
+
+        <article class="about-card">
+          <h2>Favorites</h2>
+          <div class="field-row"><span class="field-label">Color</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">Food</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">Animal</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">Place</span><span class="field-value">N/A</span></div>
+          <div class="field-row"><span class="field-label">Movie</span><span class="field-value">N/A</span></div>
+        </article>
+
+        <article class="about-card about-fun-fact">
+          <h2>Fun fact</h2>
+          <div class="field-row"><span class="field-label">Fact</span><span class="field-value">N/A</span></div>
+        </article>
+      </div>
+    </section>
   </main>
 
   <div class="bottom-bars" aria-hidden="true">
@@ -131,41 +344,94 @@
   </div>
 
   <script>
-    const ITEMS = [
-      { src: "images/photo-1.jpg", caption: "Description for image 1" },
-      { src: "images/photo-2.jpg", caption: "Description for image 2" },
-      { src: "images/photo-3.jpg", caption: "Description for image 3" }
-    ];
-
+    let ITEMS = [];
     let index = 0;
+
     const imgEl = document.getElementById("gallery-img");
     const captionEl = document.getElementById("gallery-caption");
+    const badgeEl = document.getElementById("location-badge");
+    const coatEl = document.getElementById("coat-img");
+    const locationEl = document.getElementById("location-text");
     const prevBtn = document.querySelector(".arrow.prev");
     const nextBtn = document.querySelector(".arrow.next");
+    const tabs = document.querySelectorAll(".ribbon [role='tab']");
+    const panels = {
+      about: document.getElementById("tab-about"),
+      travels: document.getElementById("tab-travels")
+    };
 
     function render() {
+      if (!ITEMS.length) {
+        captionEl.textContent = "No photos found in images/photos.json.";
+        badgeEl.hidden = true;
+        return;
+      }
+
       const item = ITEMS[index];
-      imgEl.src = item.src;
-      imgEl.alt = item.caption;
-      captionEl.textContent = item.caption;
+      imgEl.src = item.src || `images/${item.file}`;
+      imgEl.alt = item.caption || item.location || item.file;
+      captionEl.textContent = item.caption || "";
+
+      if (item.location || item.coatOfArms) {
+        badgeEl.hidden = false;
+        locationEl.textContent = item.location || "";
+        if (item.coatOfArms) {
+          coatEl.src = item.coatOfArms;
+          coatEl.alt = item.location ? `${item.location} coat of arms` : "Coat of arms";
+          coatEl.hidden = false;
+        } else {
+          coatEl.hidden = true;
+        }
+      } else {
+        badgeEl.hidden = true;
+      }
     }
 
+    function setTab(name) {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.tab === name;
+        btn.setAttribute("aria-selected", String(active));
+      });
+      Object.entries(panels).forEach(([key, panel]) => {
+        panel.classList.toggle("active", key === name);
+      });
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => setTab(btn.dataset.tab));
+    });
+
     prevBtn.addEventListener("click", () => {
+      if (!ITEMS.length) return;
       index = (index - 1 + ITEMS.length) % ITEMS.length;
       render();
     });
 
     nextBtn.addEventListener("click", () => {
+      if (!ITEMS.length) return;
       index = (index + 1) % ITEMS.length;
       render();
     });
 
     document.addEventListener("keydown", (e) => {
+      if (!panels.travels.classList.contains("active")) return;
       if (e.key === "ArrowLeft") prevBtn.click();
       if (e.key === "ArrowRight") nextBtn.click();
     });
 
-    render();
+    async function init() {
+      try {
+        const res = await fetch("images/photos.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        ITEMS = await res.json();
+      } catch (err) {
+        console.error("Failed to load photos.json:", err);
+        ITEMS = [];
+      }
+      render();
+    }
+
+    init();
   </script>
 </body>
 </html>
