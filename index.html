@@ -425,13 +425,33 @@
       return item.src || `images/${item.file}`;
     }
 
+    function loadImageAsset(url) {
+      return new Promise((resolve) => {
+        if (!url) {
+          resolve(false);
+          return;
+        }
+        if (loadedUrls.has(url)) {
+          resolve(true);
+          return;
+        }
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => {
+          loadedUrls.add(url);
+          resolve(true);
+        };
+        img.onerror = () => {
+          resolve(false);
+        };
+        img.src = url;
+      });
+    }
+
     function preloadUrl(url) {
       if (!url || preloadedUrls.has(url)) return;
       preloadedUrls.add(url);
-      const pre = new Image();
-      pre.decoding = "async";
-      pre.onload = () => loadedUrls.add(url);
-      pre.src = url;
+      void loadImageAsset(url);
     }
 
     function preloadNeighbors(currentIdx) {
@@ -447,8 +467,9 @@
       });
     }
 
-    function showPhoto(item, formattedLocation, src, token) {
+    function showPhoto(item, formattedLocation, src, coatLoaded, token) {
       if (token !== renderToken) return;
+
       imgEl.classList.remove("is-loading");
       imgEl.src = src;
       imgEl.alt = item.caption || formattedLocation || item.file;
@@ -462,8 +483,7 @@
         locationEl.hidden = true;
       }
 
-      if (item.coatOfArms) {
-        coatEl.onerror = () => { coatEl.hidden = true; };
+      if (item.coatOfArms && coatLoaded) {
         coatEl.src = item.coatOfArms;
         coatEl.alt = formattedLocation ? `${formattedLocation} coat of arms` : "Coat of arms";
         coatEl.hidden = false;
@@ -474,7 +494,7 @@
       preloadNeighbors(index);
     }
 
-    function render() {
+    async function render() {
       const token = ++renderToken;
 
       if (!ITEMS.length) {
@@ -489,32 +509,30 @@
       const item = ITEMS[index];
       const formattedLocation = formatLocation(item.location);
       const src = getItemSrc(item);
+      const coatSrc = item.coatOfArms || "";
 
-      captionEl.textContent = item.caption || "";
+      const photoReady = loadedUrls.has(src);
+      const coatReady = !coatSrc || loadedUrls.has(coatSrc);
 
-      if (loadedUrls.has(src)) {
-        showPhoto(item, formattedLocation, src, token);
+      if (photoReady && coatReady) {
+        showPhoto(item, formattedLocation, src, Boolean(coatSrc), token);
         return;
       }
 
-      // Hide previous overlays and display the loading GIF in place of the photo
+      // Hold back location, coat of arms, and caption until the photo bundle is ready
       locationEl.hidden = true;
       coatEl.hidden = true;
+      captionEl.textContent = "Loading...";
       imgEl.classList.add("is-loading");
       imgEl.src = LOADING_GIF;
       imgEl.alt = "Loading...";
 
-      const loader = new Image();
-      loader.decoding = "async";
-      loader.onload = () => {
-        loadedUrls.add(src);
-        showPhoto(item, formattedLocation, src, token);
-      };
-      loader.onerror = () => {
-        loadedUrls.add(src);
-        showPhoto(item, formattedLocation, src, token);
-      };
-      loader.src = src;
+      const [, coatLoaded] = await Promise.all([
+        loadImageAsset(src),
+        coatSrc ? loadImageAsset(coatSrc) : Promise.resolve(false)
+      ]);
+
+      showPhoto(item, formattedLocation, src, coatLoaded, token);
     }
 
     function setTab(name) {
