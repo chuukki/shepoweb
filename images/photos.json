@@ -1,14 +1,44 @@
 [
   {
     "file": "photo-1.jpg",
-    "caption": "Harbor view at dusk",
-    "location": "Bremen",
-    "coatOfArms": "images/coats/bremen.png"
+    "caption": "Quiet alley",
+    "location": "Heidelberg",
+    "coatOfArms": "images/coats/heidelberg.png"
   },
   {
     "file": "photo-2.jpg",
-    "caption": "Old town market square",
-    "location": "Hamburg",
-    "coatOfArms": "images/coats/hamburg.png"
-  }
+    "caption": "Gate to the Old Bridge",
+    "location": "Heidelberg",
+    "coatOfArms": "images/coats/heidelberg.png"
+  },
+  {
+    "file": "photo-3.jpg",
+    "caption": "Grassy schoolyard at Heidelberg University",
+    "location": "Heidelberg",
+    "coatOfArms": "images/coats/heidelberg.png"
+  },
+  {
+    "file": "photo-4.jpg",
+    "caption": "No handlebars",
+    "location": "Heidelberg",
+    "coatOfArms": "images/coats/heidelberg.png"
+  },
+  {
+    "file": "photo-5.jpg",
+    "caption": "Christmas market!",
+    "location": "Heidelberg",
+    "coatOfArms": "images/coats/heidelberg.png"
+  },
+  {
+    "file": "photo-6.jpg",
+    "caption": "Tall chruch tower!",
+    "location": "Heidelberg",
+    "coatOfArms": "images/coats/heidelberg.png"
+  },
+  {
+    "file": "photo-7.jpg",
+    "caption": "Picture with the tall church tower",
+    "location": "Heidelberg",
+    "coatOfArms": "images/coats/heidelberg.png"
+  },
 ]
