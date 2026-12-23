@@ -119,11 +119,15 @@
 
     .photo-frame {
       position: relative;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 240px;
+      min-height: 240px;
       max-width: 100%;
     }
 
-    .photo-frame > img {
+    .photo-frame > img#gallery-img {
       display: block;
       max-width: 100%;
       max-height: calc(100vh - 180px);
@@ -133,39 +137,40 @@
       background: var(--bg);
     }
 
-    .location-badge {
+    .photo-frame > img#gallery-img.is-loading {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #location-text {
       position: absolute;
       top: 12px;
       left: 12px;
       z-index: 5;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      width: max-content;
       white-space: nowrap;
-      padding: 2px 4px 2px 0;
-      background: transparent;
       color: #ffffff;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 1px rgba(0, 0, 0, 0.9);
-    }
-
-    #location-text {
       font-family: var(--font-location);
       font-size: 15px;
       font-weight: 700;
       line-height: 1.1;
       letter-spacing: 0.01em;
+      text-shadow: none;
     }
 
-    .location-badge img {
+    #coat-img {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
       display: block;
       width: 48px;
       height: 48px;
       object-fit: contain;
-      flex-shrink: 0;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
     }
 
     .caption {
@@ -310,11 +315,9 @@
 
       <figure class="stage">
         <div class="photo-frame">
-          <div class="location-badge" id="location-badge" hidden>
-            <img id="coat-img" src="" alt="" width="48" height="48" decoding="async" />
-            <span id="location-text"></span>
-          </div>
-          <img id="gallery-img" src="" alt="" decoding="async" fetchpriority="high" />
+          <span id="location-text" hidden></span>
+          <img id="coat-img" src="" alt="" width="48" height="48" decoding="async" hidden />
+          <img id="gallery-img" src="images/loading.gif" alt="Loading..." class="is-loading" decoding="async" fetchpriority="high" />
         </div>
         <figcaption class="caption" id="gallery-caption"></figcaption>
       </figure>
@@ -369,13 +372,15 @@
   </main>
 
   <script>
+    const LOADING_GIF = "images/loading.gif";
     let ITEMS = [];
     let index = 0;
+    let renderToken = 0;
+    const loadedUrls = new Set();
     const preloadedUrls = new Set();
 
     const imgEl = document.getElementById("gallery-img");
     const captionEl = document.getElementById("gallery-caption");
-    const badgeEl = document.getElementById("location-badge");
     const coatEl = document.getElementById("coat-img");
     const locationEl = document.getElementById("location-text");
     const logoLink = document.getElementById("logo-link");
@@ -425,6 +430,7 @@
       preloadedUrls.add(url);
       const pre = new Image();
       pre.decoding = "async";
+      pre.onload = () => loadedUrls.add(url);
       pre.src = url;
     }
 
@@ -441,10 +447,42 @@
       });
     }
 
+    function showPhoto(item, formattedLocation, src, token) {
+      if (token !== renderToken) return;
+      imgEl.classList.remove("is-loading");
+      imgEl.src = src;
+      imgEl.alt = item.caption || formattedLocation || item.file;
+      captionEl.textContent = item.caption || "";
+
+      if (formattedLocation) {
+        locationEl.textContent = formattedLocation;
+        locationEl.hidden = false;
+      } else {
+        locationEl.textContent = "";
+        locationEl.hidden = true;
+      }
+
+      if (item.coatOfArms) {
+        coatEl.onerror = () => { coatEl.hidden = true; };
+        coatEl.src = item.coatOfArms;
+        coatEl.alt = formattedLocation ? `${formattedLocation} coat of arms` : "Coat of arms";
+        coatEl.hidden = false;
+      } else {
+        coatEl.hidden = true;
+      }
+
+      preloadNeighbors(index);
+    }
+
     function render() {
+      const token = ++renderToken;
+
       if (!ITEMS.length) {
         captionEl.textContent = "No photos found in images/photos.json.";
-        badgeEl.hidden = true;
+        locationEl.hidden = true;
+        coatEl.hidden = true;
+        imgEl.classList.remove("is-loading");
+        imgEl.removeAttribute("src");
         return;
       }
 
@@ -452,26 +490,31 @@
       const formattedLocation = formatLocation(item.location);
       const src = getItemSrc(item);
 
-      imgEl.src = src;
-      imgEl.alt = item.caption || formattedLocation || item.file;
       captionEl.textContent = item.caption || "";
 
-      if (formattedLocation || item.coatOfArms) {
-        badgeEl.hidden = false;
-        locationEl.textContent = formattedLocation;
-        if (item.coatOfArms) {
-          coatEl.onerror = () => { coatEl.hidden = true; };
-          coatEl.src = item.coatOfArms;
-          coatEl.alt = formattedLocation ? `${formattedLocation} coat of arms` : "Coat of arms";
-          coatEl.hidden = false;
-        } else {
-          coatEl.hidden = true;
-        }
-      } else {
-        badgeEl.hidden = true;
+      if (loadedUrls.has(src)) {
+        showPhoto(item, formattedLocation, src, token);
+        return;
       }
 
-      preloadNeighbors(index);
+      // Hide previous overlays and display the loading GIF in place of the photo
+      locationEl.hidden = true;
+      coatEl.hidden = true;
+      imgEl.classList.add("is-loading");
+      imgEl.src = LOADING_GIF;
+      imgEl.alt = "Loading...";
+
+      const loader = new Image();
+      loader.decoding = "async";
+      loader.onload = () => {
+        loadedUrls.add(src);
+        showPhoto(item, formattedLocation, src, token);
+      };
+      loader.onerror = () => {
+        loadedUrls.add(src);
+        showPhoto(item, formattedLocation, src, token);
+      };
+      loader.src = src;
     }
 
     function setTab(name) {
@@ -516,6 +559,7 @@
 
     async function init() {
       updateShepoAge();
+      preloadUrl(LOADING_GIF);
       try {
         const res = await fetch("images/photos.json", { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
