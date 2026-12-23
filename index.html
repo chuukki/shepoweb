@@ -141,6 +141,8 @@
       width: 120px;
       height: 120px;
       object-fit: contain;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -317,7 +319,7 @@
         <div class="photo-frame">
           <span id="location-text" hidden></span>
           <img id="coat-img" src="" alt="" width="48" height="48" decoding="async" hidden />
-          <img id="gallery-img" src="images/loading.gif" alt="Loading..." class="is-loading" decoding="async" fetchpriority="high" />
+          <img id="gallery-img" src="images/loading.gif" alt="" class="is-loading" decoding="async" fetchpriority="high" />
         </div>
         <figcaption class="caption" id="gallery-caption"></figcaption>
       </figure>
@@ -373,11 +375,14 @@
 
   <script>
     const LOADING_GIF = "images/loading.gif";
+    const FORCE_LOADING = new URLSearchParams(window.location.search).get("forceLoading") === "1";
+
     let ITEMS = [];
     let index = 0;
     let renderToken = 0;
     const loadedUrls = new Set();
     const preloadedUrls = new Set();
+    let loadingGifVerified = false;
 
     const imgEl = document.getElementById("gallery-img");
     const captionEl = document.getElementById("gallery-caption");
@@ -425,26 +430,34 @@
       return item.src || `images/${item.file}`;
     }
 
-    function loadImageAsset(url) {
+    function withCacheBust(url) {
+      if (!FORCE_LOADING || !url) return url;
+      const sep = url.includes("?") ? "&" : "?";
+      return `${url}${sep}_cb=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    async function loadImageAsset(url, { bypassCache = false } = {}) {
+      if (!url) return false;
+      const cacheKey = url;
+      if (!bypassCache && loadedUrls.has(cacheKey)) {
+        return true;
+      }
+
       return new Promise((resolve) => {
-        if (!url) {
-          resolve(false);
-          return;
-        }
-        if (loadedUrls.has(url)) {
-          resolve(true);
-          return;
-        }
         const img = new Image();
         img.decoding = "async";
-        img.onload = () => {
-          loadedUrls.add(url);
+        img.onload = async () => {
+          if (typeof img.decode === "function") {
+            try { await img.decode(); } catch (_) {}
+          }
+          loadedUrls.add(cacheKey);
           resolve(true);
         };
         img.onerror = () => {
+          console.warn("Failed to load image:", url);
           resolve(false);
         };
-        img.src = url;
+        img.src = bypassCache ? withCacheBust(url) : url;
       });
     }
 
@@ -455,7 +468,7 @@
     }
 
     function preloadNeighbors(currentIdx) {
-      if (ITEMS.length <= 1) return;
+      if (ITEMS.length <= 1 || FORCE_LOADING) return;
       const neighborIndices = [
         (currentIdx + 1) % ITEMS.length,
         (currentIdx - 1 + ITEMS.length) % ITEMS.length
@@ -467,12 +480,20 @@
       });
     }
 
-    function showPhoto(item, formattedLocation, src, coatLoaded, token) {
+    function hideMetadata() {
+      locationEl.textContent = "";
+      locationEl.hidden = true;
+      coatEl.removeAttribute("src");
+      coatEl.hidden = true;
+      captionEl.textContent = "";
+    }
+
+    function showPhoto(item, formattedLocation, src, photoLoaded, coatLoaded, token) {
       if (token !== renderToken) return;
 
       imgEl.classList.remove("is-loading");
-      imgEl.src = src;
-      imgEl.alt = item.caption || formattedLocation || item.file;
+      imgEl.src = photoLoaded ? src : LOADING_GIF;
+      imgEl.alt = item.caption || formattedLocation || item.file || "Photo";
       captionEl.textContent = item.caption || "";
 
       if (formattedLocation) {
@@ -497,10 +518,10 @@
     async function render() {
       const token = ++renderToken;
 
+      hideMetadata();
+
       if (!ITEMS.length) {
         captionEl.textContent = "No photos found in images/photos.json.";
-        locationEl.hidden = true;
-        coatEl.hidden = true;
         imgEl.classList.remove("is-loading");
         imgEl.removeAttribute("src");
         return;
@@ -511,28 +532,28 @@
       const src = getItemSrc(item);
       const coatSrc = item.coatOfArms || "";
 
-      const photoReady = loadedUrls.has(src);
-      const coatReady = !coatSrc || loadedUrls.has(coatSrc);
+      const photoReady = !FORCE_LOADING && loadedUrls.has(src);
+      const coatReady = !FORCE_LOADING && (!coatSrc || loadedUrls.has(coatSrc));
 
       if (photoReady && coatReady) {
-        showPhoto(item, formattedLocation, src, Boolean(coatSrc), token);
+        showPhoto(item, formattedLocation, src, true, Boolean(coatSrc), token);
         return;
       }
 
-      // Hold back location, coat of arms, and caption until the photo bundle is ready
-      locationEl.hidden = true;
-      coatEl.hidden = true;
-      captionEl.textContent = "Loading...";
       imgEl.classList.add("is-loading");
       imgEl.src = LOADING_GIF;
-      imgEl.alt = "Loading...";
+      imgEl.alt = "";
 
-      const [, coatLoaded] = await Promise.all([
-        loadImageAsset(src),
-        coatSrc ? loadImageAsset(coatSrc) : Promise.resolve(false)
+      if (!loadingGifVerified) {
+        loadingGifVerified = await loadImageAsset(LOADING_GIF, { bypassCache: FORCE_LOADING });
+      }
+
+      const [photoLoaded, coatLoaded] = await Promise.all([
+        loadImageAsset(src, { bypassCache: FORCE_LOADING }),
+        coatSrc ? loadImageAsset(coatSrc, { bypassCache: FORCE_LOADING }) : Promise.resolve(false)
       ]);
 
-      showPhoto(item, formattedLocation, src, coatLoaded, token);
+      showPhoto(item, formattedLocation, src, photoLoaded, coatLoaded, token);
     }
 
     function setTab(name) {
@@ -577,9 +598,17 @@
 
     async function init() {
       updateShepoAge();
-      preloadUrl(LOADING_GIF);
+      hideMetadata();
+      imgEl.classList.add("is-loading");
+      imgEl.src = LOADING_GIF;
+
+      if (!FORCE_LOADING) {
+        preloadUrl(LOADING_GIF);
+      }
+
       try {
-        const res = await fetch("images/photos.json", { cache: "no-store" });
+        const jsonUrl = FORCE_LOADING ? withCacheBust("images/photos.json") : "images/photos.json";
+        const res = await fetch(jsonUrl, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         ITEMS = await res.json();
       } catch (err) {
