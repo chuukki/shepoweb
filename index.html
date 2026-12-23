@@ -125,6 +125,7 @@
       min-width: 240px;
       min-height: 240px;
       max-width: 100%;
+      overflow: hidden;
     }
 
     .photo-frame > img#gallery-img {
@@ -173,6 +174,14 @@
       object-fit: contain;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
+    }
+
+    #coat-img[hidden],
+    #location-text[hidden],
+    .photo-frame.is-loading #coat-img,
+    .photo-frame.is-loading #location-text {
+      display: none !important;
+      visibility: hidden !important;
     }
 
     .caption {
@@ -316,9 +325,9 @@
       <button class="arrow prev" type="button" aria-label="Previous image">&#8249;</button>
 
       <figure class="stage">
-        <div class="photo-frame">
+        <div class="photo-frame is-loading" id="photo-frame">
           <span id="location-text" hidden></span>
-          <img id="coat-img" src="" alt="" width="48" height="48" decoding="async" hidden />
+          <img id="coat-img" alt="" width="48" height="48" decoding="async" hidden />
           <img id="gallery-img" src="images/loading.gif" alt="" class="is-loading" decoding="async" fetchpriority="high" />
         </div>
         <figcaption class="caption" id="gallery-caption"></figcaption>
@@ -384,6 +393,7 @@
     const preloadedUrls = new Set();
     let loadingGifVerified = false;
 
+    const frameEl = document.getElementById("photo-frame");
     const imgEl = document.getElementById("gallery-img");
     const captionEl = document.getElementById("gallery-caption");
     const coatEl = document.getElementById("coat-img");
@@ -480,17 +490,29 @@
       });
     }
 
+    function hideCoat() {
+      coatEl.alt = "";
+      coatEl.removeAttribute("src");
+      coatEl.hidden = true;
+      coatEl.style.visibility = "hidden";
+    }
+
     function hideMetadata() {
       locationEl.textContent = "";
       locationEl.hidden = true;
-      coatEl.removeAttribute("src");
-      coatEl.hidden = true;
+      locationEl.style.visibility = "hidden";
+      hideCoat();
       captionEl.textContent = "";
     }
+
+    coatEl.addEventListener("error", () => {
+      hideCoat();
+    });
 
     function showPhoto(item, formattedLocation, src, photoLoaded, coatLoaded, token) {
       if (token !== renderToken) return;
 
+      frameEl.classList.remove("is-loading");
       imgEl.classList.remove("is-loading");
       imgEl.src = photoLoaded ? src : LOADING_GIF;
       imgEl.alt = item.caption || formattedLocation || item.file || "Photo";
@@ -498,18 +520,21 @@
 
       if (formattedLocation) {
         locationEl.textContent = formattedLocation;
+        locationEl.style.visibility = "visible";
         locationEl.hidden = false;
       } else {
         locationEl.textContent = "";
+        locationEl.style.visibility = "hidden";
         locationEl.hidden = true;
       }
 
       if (item.coatOfArms && coatLoaded) {
-        coatEl.src = item.coatOfArms;
         coatEl.alt = formattedLocation ? `${formattedLocation} coat of arms` : "Coat of arms";
+        coatEl.src = item.coatOfArms;
+        coatEl.style.visibility = "visible";
         coatEl.hidden = false;
       } else {
-        coatEl.hidden = true;
+        hideCoat();
       }
 
       preloadNeighbors(index);
@@ -521,6 +546,7 @@
       hideMetadata();
 
       if (!ITEMS.length) {
+        frameEl.classList.remove("is-loading");
         captionEl.textContent = "No photos found in images/photos.json.";
         imgEl.classList.remove("is-loading");
         imgEl.removeAttribute("src");
@@ -540,6 +566,7 @@
         return;
       }
 
+      frameEl.classList.add("is-loading");
       imgEl.classList.add("is-loading");
       imgEl.src = LOADING_GIF;
       imgEl.alt = "";
@@ -599,6 +626,7 @@
     async function init() {
       updateShepoAge();
       hideMetadata();
+      frameEl.classList.add("is-loading");
       imgEl.classList.add("is-loading");
       imgEl.src = LOADING_GIF;
 
