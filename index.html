@@ -89,7 +89,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 84px 76px 56px;
+      padding: 84px 76px 48px;
     }
 
     .panel {
@@ -109,22 +109,41 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
       max-width: 100%;
-      margin: 0;
+    }
+
+    .photo-frame {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .photo-frame > img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(100vh - 180px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: var(--bg);
     }
 
     .location-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 5;
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      max-width: min(100%, 720px);
-      padding: 8px 16px 8px 10px;
-      border-radius: 6px;
-      background: rgba(17, 17, 17, 0.86);
+      gap: 10px;
+      width: max-content;
+      white-space: nowrap;
+      padding: 6px 14px 6px 6px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.58);
       color: #ffffff;
       font-family: var(--font-light);
-      font-size: 20px;
+      font-size: 21px;
       line-height: 1.15;
       font-weight: 300;
     }
@@ -135,34 +154,12 @@
       height: 48px;
       object-fit: contain;
       flex-shrink: 0;
-      image-rendering: auto;
-    }
-
-    #location-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .photo-frame {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      max-width: 100%;
-    }
-
-    .photo-frame > img {
-      display: block;
-      max-width: 100%;
-      max-height: calc(100vh - 240px);
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      background: var(--bg);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
 
     .caption {
+      margin-top: 12px;
       font-family: var(--font-light);
       font-size: 14px;
       font-weight: 300;
@@ -279,22 +276,11 @@
     }
 
     @media (max-width: 720px) {
-      .viewer { padding: 84px 20px 84px; }
+      .viewer { padding: 84px 20px 48px; }
       .ribbon { gap: 14px; right: 18px; }
       .ribbon button { font-size: 15px; }
       .about-sheet { grid-template-columns: 1fr; }
-      .location-badge { font-size: 17px; }
-      .photo-frame > img { max-height: calc(100vh - 280px); }
-      .arrow {
-        top: auto;
-        bottom: 16px;
-        transform: none;
-        background: rgba(255, 255, 255, 0.9);
-        border: 1px solid #dddddd;
-        border-radius: 999px;
-      }
-      .arrow.prev { left: calc(50% - 60px); }
-      .arrow.next { right: calc(50% - 60px); }
+      .arrow { top: auto; bottom: 24px; transform: none; }
     }
   </style>
 </head>
@@ -313,11 +299,11 @@
       <button class="arrow prev" type="button" aria-label="Previous image">&#8249;</button>
 
       <figure class="stage">
-        <div class="location-badge" id="location-badge" hidden>
-          <img id="coat-img" src="" alt="" width="48" height="48" />
-          <span id="location-text"></span>
-        </div>
         <div class="photo-frame">
+          <div class="location-badge" id="location-badge" hidden>
+            <img id="coat-img" src="" alt="" width="48" height="48" />
+            <span id="location-text"></span>
+          </div>
           <img id="gallery-img" src="" alt="" />
         </div>
         <figcaption class="caption" id="gallery-caption"></figcaption>
@@ -418,10 +404,6 @@
       return /,\s*Germany$/i.test(loc) ? loc : `${loc}, Germany`;
     }
 
-    function getCoatSrc(item) {
-      return item.coatOfArmsHiRes || item.coatOfArmsSvg || item.coatOfArms || "";
-    }
-
     function render() {
       if (!ITEMS.length) {
         captionEl.textContent = "No photos found in images/photos.json.";
@@ -431,20 +413,17 @@
 
       const item = ITEMS[index];
       const formattedLocation = formatLocation(item.location);
-      const coatSrc = getCoatSrc(item);
 
       imgEl.src = item.src || `images/${item.file}`;
       imgEl.alt = item.caption || formattedLocation || item.file;
       captionEl.textContent = item.caption || "";
 
-      if (formattedLocation || coatSrc) {
+      if (formattedLocation || item.coatOfArms) {
         badgeEl.hidden = false;
         locationEl.textContent = formattedLocation;
-        locationEl.hidden = !formattedLocation;
-
-        if (coatSrc) {
+        if (item.coatOfArms) {
           coatEl.onerror = () => { coatEl.hidden = true; };
-          coatEl.src = coatSrc;
+          coatEl.src = item.coatOfArms;
           coatEl.alt = formattedLocation ? `${formattedLocation} coat of arms` : "Coat of arms";
           coatEl.hidden = false;
         } else {
