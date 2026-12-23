@@ -70,5 +70,35 @@
     "caption": "An industrial sheep",
     "location": "Hamburg",
     "coatOfArms": "images/coats/hamburg.png"
+  },
+  {
+    "file": "photo-13.JPG",
+    "caption": "Round table",
+    "location": "Bremen",
+    "coatOfArms": "images/coats/bremen.png"
+  },
+  {
+    "file": "photo-14.JPG",
+    "caption": "Town musicians of Bremen (local celebrities!)",
+    "location": "Bremen",
+    "coatOfArms": "images/coats/bremen.png"
+  },
+  {
+    "file": "photo-15.JPG",
+    "caption": "Meer-schafo",
+    "location": "Bremen",
+    "coatOfArms": "images/coats/bremen.png"
+  },
+  {
+    "file": "photo-16.JPG",
+    "caption": "Flightless bird",
+    "location": "Bremen",
+    "coatOfArms": "images/coats/bremen.png"
+  },
+  {
+    "file": "photo-17.JPG",
+    "caption": "Lucky foot",
+    "location": "Bremen",
+    "coatOfArms": "images/coats/bremen.png"
   }
 ]
