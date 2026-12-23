@@ -1,7 +1,7 @@
 [
   {
     "file": "photo-1.JPG",
-    "caption": "Quiet alley",
+    "caption": "Quiet alley mutton",
     "location": "Heidelberg",
     "coatOfArms": "images/coats/heidelberg.png"
   },
@@ -58,5 +58,17 @@
     "caption": "Picture with the cathedral",
     "location": "Cologne",
     "coatOfArms": "images/coats/cologne.png"
+  },
+  {
+    "file": "photo-11.JPG",
+    "caption": "Holy sh*t",
+    "location": "Hamburg",
+    "coatOfArms": "images/coats/hamburg.png"
+  },
+  {
+    "file": "photo-12.JPG",
+    "caption": "An industrial sheep",
+    "location": "Hamburg",
+    "coatOfArms": "images/coats/hamburg.png"
   }
 ]
