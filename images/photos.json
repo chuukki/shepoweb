@@ -40,5 +40,23 @@
     "caption": "Picture with the tall church tower",
     "location": "Heidelberg",
     "coatOfArms": "images/coats/heidelberg.png"
+  },
+  {
+    "file": "photo-8.JPG",
+    "caption": "Kölner Dom cathedral tower view",
+    "location": "Cologne",
+    "coatOfArms": "images/coats/cologne.png"
+  },
+  {
+    "file": "photo-9.JPG",
+    "caption": "Outside the cathedral",
+    "location": "Cologne",
+    "coatOfArms": "images/coats/heidelberg.png"
+  },
+  {
+    "file": "photo-10.JPG",
+    "caption": "Picture with the cathedral",
+    "location": "Cologne",
+    "coatOfArms": "images/coats/cologne.png"
   }
 ]
