@@ -12,9 +12,14 @@
       --text: #111111;
       --border: #111111;
       --font-light: "Helvetica Neue", "Helvetica Light", Helvetica, Arial, sans-serif;
+      --font-location: "Times New Roman", Times, serif;
     }
 
     * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     html, body {
       margin: 0;
@@ -37,7 +42,7 @@
 
     .logo img {
       display: block;
-      max-height: 48px;
+      max-height: 40px;
       width: auto;
     }
 
@@ -135,17 +140,21 @@
       z-index: 5;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
       width: max-content;
       white-space: nowrap;
-      padding: 6px 14px 6px 6px;
-      border-radius: 4px;
-      background: rgba(0, 0, 0, 0.58);
+      padding: 2px 4px 2px 0;
+      background: transparent;
       color: #ffffff;
-      font-family: var(--font-light);
-      font-size: 21px;
-      line-height: 1.15;
-      font-weight: 300;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 1px rgba(0, 0, 0, 0.9);
+    }
+
+    #location-text {
+      font-family: var(--font-location);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.01em;
     }
 
     .location-badge img {
@@ -156,6 +165,7 @@
       flex-shrink: 0;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
     }
 
     .caption {
@@ -285,8 +295,8 @@
   </style>
 </head>
 <body>
-  <a class="logo" href="#top" aria-label="Home">
-    <img src="images/logo.png" alt="Logo" />
+  <a class="logo" id="logo-link" href="#top" aria-label="Home">
+    <img src="images/logo.png" alt="Logo" decoding="async" />
   </a>
 
   <nav class="ribbon" role="tablist" aria-label="Sections">
@@ -301,10 +311,10 @@
       <figure class="stage">
         <div class="photo-frame">
           <div class="location-badge" id="location-badge" hidden>
-            <img id="coat-img" src="" alt="" width="48" height="48" />
+            <img id="coat-img" src="" alt="" width="48" height="48" decoding="async" />
             <span id="location-text"></span>
           </div>
-          <img id="gallery-img" src="" alt="" />
+          <img id="gallery-img" src="" alt="" decoding="async" fetchpriority="high" />
         </div>
         <figcaption class="caption" id="gallery-caption"></figcaption>
       </figure>
@@ -322,7 +332,7 @@
         <article class="about-card">
           <h2>This is me</h2>
           <div class="about-photo-box">
-            <img src="images/me.jpg" alt="Portrait of shepo" onerror="this.replaceWith(Object.assign(document.createElement('span'), { textContent: 'N/A' }));" />
+            <img src="images/me.jpg" alt="Portrait of shepo" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'), { textContent: 'N/A' }));" />
           </div>
         </article>
 
@@ -361,12 +371,14 @@
   <script>
     let ITEMS = [];
     let index = 0;
+    const preloadedUrls = new Set();
 
     const imgEl = document.getElementById("gallery-img");
     const captionEl = document.getElementById("gallery-caption");
     const badgeEl = document.getElementById("location-badge");
     const coatEl = document.getElementById("coat-img");
     const locationEl = document.getElementById("location-text");
+    const logoLink = document.getElementById("logo-link");
     const prevBtn = document.querySelector(".arrow.prev");
     const nextBtn = document.querySelector(".arrow.next");
     const tabs = document.querySelectorAll(".ribbon [role='tab']");
@@ -404,6 +416,31 @@
       return /,\s*Germany$/i.test(loc) ? loc : `${loc}, Germany`;
     }
 
+    function getItemSrc(item) {
+      return item.src || `images/${item.file}`;
+    }
+
+    function preloadUrl(url) {
+      if (!url || preloadedUrls.has(url)) return;
+      preloadedUrls.add(url);
+      const pre = new Image();
+      pre.decoding = "async";
+      pre.src = url;
+    }
+
+    function preloadNeighbors(currentIdx) {
+      if (ITEMS.length <= 1) return;
+      const neighborIndices = [
+        (currentIdx + 1) % ITEMS.length,
+        (currentIdx - 1 + ITEMS.length) % ITEMS.length
+      ];
+      neighborIndices.forEach((i) => {
+        const neighbor = ITEMS[i];
+        preloadUrl(getItemSrc(neighbor));
+        if (neighbor.coatOfArms) preloadUrl(neighbor.coatOfArms);
+      });
+    }
+
     function render() {
       if (!ITEMS.length) {
         captionEl.textContent = "No photos found in images/photos.json.";
@@ -413,8 +450,9 @@
 
       const item = ITEMS[index];
       const formattedLocation = formatLocation(item.location);
+      const src = getItemSrc(item);
 
-      imgEl.src = item.src || `images/${item.file}`;
+      imgEl.src = src;
       imgEl.alt = item.caption || formattedLocation || item.file;
       captionEl.textContent = item.caption || "";
 
@@ -432,6 +470,8 @@
       } else {
         badgeEl.hidden = true;
       }
+
+      preloadNeighbors(index);
     }
 
     function setTab(name) {
@@ -443,6 +483,14 @@
         panel.classList.toggle("active", key === name);
       });
     }
+
+    logoLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      index = 0;
+      setTab("travels");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
 
     tabs.forEach((btn) => {
       btn.addEventListener("click", () => setTab(btn.dataset.tab));
